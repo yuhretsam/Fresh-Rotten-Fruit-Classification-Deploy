@@ -1,0 +1,33 @@
+FROM python:3.9
+
+WORKDIR /app
+
+# Cài đặt các gói phụ thuộc
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy mã nguồn và dữ liệu
+COPY main.py .
+COPY Database/ ./Database/
+COPY weight_dat/ ./weight_dat/
+COPY celery_worker.py .
+COPY celeryconfig.py .
+
+# Copy static files
+COPY frontend/ ./frontend/
+
+# Copy entrypoint script riêng cho worker và cấp quyền thực thi
+COPY entrypoint_worker.sh /entrypoint_worker.sh
+RUN chmod +x /entrypoint_worker.sh
+
+# Đảm bảo thư mục database và frontend tồn tại
+RUN mkdir -p /app/Database
+RUN mkdir -p /app/frontend/css /app/frontend/js /app/frontend/images
+
+# Copy các file môi trường
+COPY .env .
+
+# Đặt entrypoint
+ENTRYPOINT ["/entrypoint_worker.sh"]
+
+# Không cần CMD vì entrypoint_worker.sh đã chứa lệnh khởi động Celery 

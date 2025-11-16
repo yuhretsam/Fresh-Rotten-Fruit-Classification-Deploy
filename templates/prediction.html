@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Details{% endblock %}
+
+{% block content %}
+    <div class="results-container">
+        {% if prediction %}
+            <h2>Prediction Details</h2>
+            <div class="result-card">
+                {% if prediction.image_data %}
+                    <img src="data:image/jpeg;base64,{{ prediction.image_data }}" alt="Predicted image" class="result-image">
+                {% elif prediction.image_base64 %}
+                    <img src="data:image/jpeg;base64,{{ prediction.image_base64 }}" alt="Predicted image" class="result-image">
+                {% endif %}
+                
+                {% if prediction.prediction.condition %}
+                    {% set condition = prediction.prediction.condition|title %}
+                    <div class="prediction {{ prediction.prediction.condition|lower }}">
+                        {% if prediction.prediction.condition == 'healthy' %}
+                            <i class="fas fa-check-circle"></i>
+                        {% else %}
+                            <i class="fas fa-times-circle"></i>
+                        {% endif %}
+                        {{ condition }}
+                    </div>
+                {% else %}
+                    <div class="prediction {{ prediction.prediction|lower }}">{{ prediction.prediction }}</div>
+                {% endif %}
+                
+                <div class="metadata-card">
+                    <div class="metadata-section">
+                        <h4>File Information</h4>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Filename:</span>
+                            <span class="metadata-value">{{ prediction.filename }}</span>
+                        </div>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Timestamp:</span>
+                            <span class="metadata-value">{{ prediction.created_at|format_time }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="metadata-section">
+                        <h4>Prediction Information</h4>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Prediction ID:</span>
+                            <span class="metadata-value">{{ prediction.prediction_id }}</span>
+                        </div>
+                        <div class="metadata-item">
+                            <span class="metadata-label">Status:</span>
+                            {% if prediction.prediction.condition %}
+                                <span class="metadata-value status-chip {{ prediction.prediction.condition|lower }}">
+                                    {{ prediction.prediction.condition|title }}
+                                </span>
+                            {% else %}
+                                <span class="metadata-value status-chip {{ prediction.prediction|lower }}">
+                                    {{ prediction.prediction }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="actions">
+                <a href="/" class="submit-btn"><i class="fas fa-home"></i> Back to Home</a>
+            </div>
+        {% else %}
+            <div class="error-message">
+                <h2>Prediction Not Found</h2>
+                <p>The prediction with the specified ID does not exist or has been deleted.</p>
+                <div class="actions">
+                    <a href="/" class="submit-btn"><i class="fas fa-home"></i> Back to Home</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %} 

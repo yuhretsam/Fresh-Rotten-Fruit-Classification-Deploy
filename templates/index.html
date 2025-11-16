@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Healthy Fruit Detection - Upload{% endblock %}
+
+{% block content %}
+    <div class="upload-container">
+        <h2><i class="fas fa-upload"></i> Upload Fruit Image for Analysis</h2>
+        
+        <form id="upload-form" class="upload-form">
+            <div class="file-input-container">
+                <input type="file" id="file-input" class="file-input hidden" accept="image/*" multiple />
+                <label for="file-input" class="custom-file-button">
+                    <i class="fas fa-upload"></i> Choose Files
+                </label>
+                <p id="file-name"><i class="fas fa-image"></i> No file selected</p>
+            </div>
+            
+            <div class="preview-container">
+                <!-- Preview images will be added here dynamically -->
+            </div>
+            
+            <button type="submit" class="submit-btn"><i class="fas fa-search"></i> Analyze Images</button>
+        </form>
+    </div>
+    
+    <div id="loading" class="loading">
+        <div class="loading-spinner"></div>
+        <p>Analyzing image...</p>
+    </div>
+    
+    <div id="results-container" class="results-container" style="display: none;">
+        <!-- Results will be added here from JavaScript -->
+    </div>
+    
+    <div class="history-container">
+        <h2><i class="fas fa-history"></i> Recent Analysis History</h2>
+        {% if predictions and predictions|length > 0 %}
+            <div class="predictions-list">
+                {% for prediction in predictions %}
+                    <div class="prediction-item">
+                        <div class="prediction-header">
+                            {% if prediction.prediction is mapping %}
+                                <!-- New format prediction object -->
+                                <div class="prediction {{ prediction.prediction.condition|lower }}">
+                                    {% if prediction.prediction.condition == 'healthy' %}
+                                        <i class="fas fa-check-circle"></i> {{ prediction.prediction.condition|title }}
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i> {{ prediction.prediction.condition|title }}
+                                    {% endif %}
+                                </div>
+                            {% else %}
+                                <!-- String prediction format -->
+                                <div class="prediction {{ prediction.prediction|lower }}">
+                                    {% if prediction.prediction|lower == 'healthy' %}
+                                        <i class="fas fa-check-circle"></i> {{ prediction.prediction }}
+                                    {% else %}
+                                        <i class="fas fa-times-circle"></i> {{ prediction.prediction }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                            <div class="prediction-time">
+                                <i class="far fa-clock"></i> {{ prediction.created_at|format_time }}
+                            </div>
+                        </div>
+                        <div class="prediction-filename">
+                            <i class="far fa-file-image"></i> {{ prediction.filename }}
+                        </div>
+                        <div class="prediction-link">
+                            <a href="/prediction/{{ prediction.prediction_id }}"><i class="fas fa-info-circle"></i> Details</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-box-open empty-icon"></i>
+                <p>No recent analysis found.</p>
+                <p class="empty-subtitle">Upload an image to get started!</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %} 

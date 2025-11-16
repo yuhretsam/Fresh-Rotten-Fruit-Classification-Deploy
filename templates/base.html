@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
+    <meta http-equiv="X-Content-Type-Options" content="nosniff">
+    <title>{% block title %}Healthy Fruit Detection{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/style.css?v={{ range(1, 1000) | random }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+    <style>
+    /* Fallback CSS nếu không tải được CSS bên ngoài */
+    body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        margin: 0;
+        padding: 0;
+        background-color: #f8f9fa;
+        color: #333;
+    }
+    
+    header {
+        background-color: #343a40;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 1rem;
+    }
+    
+    .upload-container, .results-container {
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    
+    .submit-btn {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 1rem;
+        text-decoration: none;
+        display: inline-block;
+    }
+    </style>
+</head>
+<body>
+    <!-- Debug info để giúp xác định đường dẫn CSS -->
+    <div style="display: none" id="css-debug">
+        CSS path: /static/css/style.css
+    </div>
+    
+    <header>
+        <h1>Healthy Fruit Detection API</h1>
+        <p class="slogan">Detect Fresh Fruits and Vegetables With AI</p>
+    </header>
+    
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script src="/static/js/main.js?v={{ range(1, 1000) | random }}"></script>
+    <script>
+        // Log debug information
+        console.log("CSS path:", document.getElementById('css-debug').innerText);
+        
+        // Check if CSS is loaded
+        const styleSheets = Array.from(document.styleSheets);
+        let cssLoaded = false;
+        
+        styleSheets.forEach(sheet => {
+            try {
+                if (sheet.href && sheet.href.includes('style.css')) {
+                    console.log("CSS loaded from:", sheet.href);
+                    cssLoaded = true;
+                }
+            } catch (e) {
+                console.error("Error checking stylesheet:", e);
+            }
+        });
+        
+        console.log("CSS loaded:", cssLoaded);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html> 

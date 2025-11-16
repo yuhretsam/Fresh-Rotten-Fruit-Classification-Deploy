@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "${PORT:-8000}:8000"
+    volumes:
+      - ./templates:/app/templates
+      - ./frontend:/app/frontend
+      - ./Database:/app/Database
+    environment:
+      - MONGODB_DB_NAME=${MONGODB_DB_NAME}
+      - MONGODB_COLLECTION=${MONGODB_COLLECTION}
+    restart: unless-stopped
+    depends_on:
+      - redis
+  
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    volumes:
+      - ./weight_dat:/app/weight_dat
+      - ./Database:/app/Database
+    environment:
+      - MONGODB_DB_NAME=${MONGODB_DB_NAME}
+      - MONGODB_COLLECTION=${MONGODB_COLLECTION}
+      - TF_CPP_MIN_LOG_LEVEL=2
+      - OMP_NUM_THREADS=4
+      - TF_ENABLE_ONEDNN_OPTS=1
+      - TF_NUM_INTEROP_THREADS=4
+      - TF_NUM_INTRAOP_THREADS=4
+    deploy:
+      resources:
+        limits:
+          cpus: '3.5'
+          memory: 16G
+        reservations:
+          cpus: '2'
+          memory: 8G
+    restart: unless-stopped
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:latest
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+
+volumes:
+  redis-data: 
